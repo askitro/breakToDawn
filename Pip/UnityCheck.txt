@@ -1,0 +1,9 @@
+PIP Center: (0.00, 0.84, 0.05), Extents: (0.87, 0.96, 0.55) bones 31 weights 0 avatar True eyes (-0.23, 1.29, 0.42) materials Cream,Honey,Ink,White,Glint
+PIP geometry Center: (0.00, 0.90, 0.03), Extents: (0.87, 0.90, 0.52)
+PIP test Forearm.L moved 1748
+PIP test Shin.R moved 646
+PIP test Head moved 4640
+PIP test Finger1.L moved 264
+PIP test Brow.R moved 216
+PIP test Pupil.L moved 918
+PIP PASS

@@ -1,0 +1,62 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Dawn.City;
+using System.Linq;
+using System.IO;
+public static class PlaceASMart {
+ const string dir="Assets/CityKit/Architecture/DayMart/", scene="Assets/ArchitectureShowcase.unity";
+ [InitializeOnLoadMethod] static void Schedule(){ File.WriteAllText("D:/breakToDawn/outputs/PB-Mart/ASMart.state","schedule");EditorApplication.delayCall+=Run; }
+ public static void Run(){
+ File.WriteAllText("D:/breakToDawn/outputs/PB-Mart/ASMart.state","playing="+EditorApplication.isPlayingOrWillChangePlaymode+" scene="+UnityEngine.SceneManagement.SceneManager.GetActiveScene().path);
+ if(EditorApplication.isPlayingOrWillChangePlaymode){EditorApplication.playModeStateChanged+=st=>{if(st==PlayModeStateChange.EnteredEditMode)EditorApplication.delayCall+=Run;};return;}
+ if(File.Exists("D:/breakToDawn/outputs/PB-Mart/ASMart.ok"))return;
+ try{
+ var sc=UnityEngine.SceneManagement.SceneManager.GetActiveScene();if(sc.path!=scene)return;
+ if(!File.Exists("D:/breakToDawn/outputs/PB-Mart/ASMart-live.unity")){
+ if(!EditorSceneManager.SaveScene(sc,"Assets/ASMart_live_backup.unity",true))throw new System.Exception("backup failed");
+ File.Move("Assets/ASMart_live_backup.unity","D:/breakToDawn/outputs/PB-Mart/ASMart-live.unity");
+ AssetDatabase.DeleteAsset("Assets/ASMart_live_backup.unity");}
+ 
+ var v=Object.FindFirstObjectByType<ArchitectureViewer>();
+ var b=GameObject.Find("Buildings");
+ if(!v||!b||v.buildings.Length!=5||b.transform.Find("DayMart")) throw new System.Exception("Check existing scene");var root=new GameObject("DayMart");
+ var model=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(dir+"DayMart.fbx"));
+ model.transform.SetParent(root.transform,false);
+ var rr=model.GetComponentsInChildren<Renderer>();
+ var bounds=rr[0].bounds;foreach(var r in rr)bounds.Encapsulate(r.bounds);
+ var front=rr.First(r=>r.name=="IceBox").bounds.center;
+ Debug.Log("ASMart "+bounds+" front "+front+" "+rr.Length);
+ if(rr.Length!=42||Mathf.Abs(bounds.size.x-17.58f)>.2f||Mathf.Abs(bounds.size.y-6.14f)>.15f)throw new System.Exception("Scale");
+ if(front.z<0)model.transform.rotation=Quaternion.Euler(0,180,0)*model.transform.rotation;
+ foreach(var r in rr){
+ var mm=r.sharedMaterials;
+ for(int i=0;i<mm.Length;i++){
+ string n=mm[i].name;string file=dir+n+".mat";
+ Material mat=AssetDatabase.LoadAssetAtPath<Material>(file);
+ if(!mat){
+ if(!ColorUtility.TryParseHtmlString("#"+n.Substring(3),out Color color))throw new System.Exception(n);
+ mat=new Material(Shader.Find("Standard"));mat.color=color;mat.SetFloat("_Glossiness",.05f);mat.enableInstancing=true;AssetDatabase.CreateAsset(mat,file);}
+ mm[i]=mat;}
+ r.sharedMaterials=mm;PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+ }
+ var lod=root.AddComponent<LODGroup>();lod.SetLODs(new[]{new LOD(0,rr)});lod.RecalculateBounds();
+ var pf=PrefabUtility.SaveAsPrefabAsset(root,dir+"DayMart.prefab");Object.DestroyImmediate(root);
+ 
+ var station=(GameObject)PrefabUtility.InstantiatePrefab(pf,b.transform);
+ station.transform.position=new Vector3(-90,0,-6.6f);PrefabUtility.RecordPrefabInstancePropertyModifications(station.transform);
+ v.buildings=v.buildings.Where(x=>x).Append(station.GetComponent<LODGroup>()).ToArray();
+ EditorUtility.SetDirty(v);EditorSceneManager.MarkSceneDirty(sc);
+ if(!EditorSceneManager.SaveScene(sc))throw new System.Exception("save");
+ v=Object.FindFirstObjectByType<ArchitectureViewer>();
+ var parts=v.buildings[5].GetLODs()[0].renderers;
+ if(parts.Length!=42||parts.Any(r=>!r||r.sharedMaterials.Any(m=>!m||m.shader.name!="Standard")))throw new System.Exception("parts");
+ Debug.Log("ASMart VERIFIED "+parts.Length+" "+v.buildings[5].transform.position+" front "+parts.First(r=>r.name=="IceBox").bounds.center);
+ var cam=new GameObject("PolicePreview").AddComponent<Camera>();cam.CopyFrom(v.GetComponent<Camera>());cam.transform.position=station.transform.position+new Vector3(-10,9,24);cam.transform.LookAt(station.transform.position+Vector3.up*2.8f);cam.fieldOfView=31;cam.nearClipPlane=.2f;var rt=new RenderTexture(960,540,24);cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;var tex=new Texture2D(960,540,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,960,540),0,0);tex.Apply();File.WriteAllBytes("D:/breakToDawn/outputs/PB-Mart/ASMart.png",tex.EncodeToPNG());cam.targetTexture=null;RenderTexture.active=null;rt.Release();Object.DestroyImmediate(cam.gameObject);Object.DestroyImmediate(tex);Object.DestroyImmediate(rt);
+ Selection.activeGameObject=station;
+ File.WriteAllText("D:/breakToDawn/outputs/PB-Mart/ASMart.ok",parts.Length+" "+station.transform.position+" "+parts.First(r=>r.name=="IceBox").bounds.center);
+ }catch(System.Exception e){File.WriteAllText("D:/breakToDawn/outputs/PB-Mart/ASMart.err",e.ToString());Debug.LogException(e);}
+ }
+}
+
+

@@ -1,0 +1,5 @@
+CITY baked 18 prefabs
+ART redo visual=Pickup (UnityEngine.GameObject) children=1
+ART undo redo restore OK
+ART PASS models=18 skins=25 colliders=36
+ART PLAY camera=(0.00, 1.71, 15.38) player=(0.00, 0.97, 15.50) shown=25

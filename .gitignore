@@ -1,0 +1,37 @@
+# Unity and editor generated files
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]serSettings/
+/BeeBackup-*/
+.vs/
+.idea/
+*.csproj
+*.sln
+*.log
+*.blend1
+*.tmp
+*.pdb
+*.user
+Thumbs.db
+.DS_Store
+
+# Local credentials
+.env
+.env.*
+*.keystore
+*.jks
+*.pfx
+*.pem
+*.key
+
+# Local research and unrelated notes
+/wall-analysis/
+/AIAsset/数值分析考前复习.html
+
+# Duplicate exports
+/CityKit/*.bmp
+/CharacterLab.zip
+/Pip-Character.zip
+/outputs/*.zip

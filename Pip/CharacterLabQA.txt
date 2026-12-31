@@ -1,0 +1,30 @@
+LAB Idle locked=0 error=0.000000
+BAKED Idle 3.6
+LAB Walk locked=0 error=0.000000
+BAKED Walk 1
+LAB Run locked=0 error=0.000000
+BAKED Run 0.68
+LAB Sprint locked=0 error=0.000000
+BAKED Sprint 0.5
+LAB Jump locked=0 error=0.000000
+BAKED Jump 1.22
+LAB Combo locked=0 error=0.000000
+BAKED Combo 1.16
+LAB Heavy locked=0 error=0.000000
+BAKED Heavy 1.56
+LAB Hang locked=303 error=0.000000
+BAKED Hang 2.4
+LAB Climb locked=174 error=0.000000
+BAKED Climb 2.5
+LAB PASS
+PLAY Idle phase 0.01515027 error 0
+PLAY Idle phase 0.0003200133 error 0
+PLAY Walk phase 0.0007077027 error 0
+PLAY Run phase 0.0008968379 error 0
+PLAY Sprint phase 0.001133199 error 0
+PLAY Jump phase 0.0005156145 error 0
+PLAY Combo phase 0.0006106474 error 0
+PLAY Heavy phase 0.000473749 error 0
+PLAY Hang phase 0.0003437293 error 2.407356E-07
+PLAY Climb phase 0.0003723994 error 2.669763E-07
+PLAY PASS
